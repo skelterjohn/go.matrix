@@ -176,3 +176,19 @@ func TestStack_Sparse(t *testing.T) {
 		}
 	}
 }
+
+func TestSparseNegativeIndices(t *testing.T) {
+	A := ZerosSparse(3, 4)
+	A.Set(1, 2, 5)
+	if got := A.Get(1, -2); got != 5 {
+		t.Errorf("Get(1, -2) = %v, want 5", got)
+	}
+	A.Set(-4, -5, 7)
+	if got := A.Get(2, 3); got != 7 {
+		t.Errorf("Get(2, 3) = %v, want 7", got)
+	}
+	A.Set(-2, -2, 0)
+	if got := A.Get(1, 2); got != 0 {
+		t.Errorf("Get(1, 2) after clearing = %v, want 0", got)
+	}
+}
