@@ -121,17 +121,20 @@ func (A *DenseMatrix) LUInPlace() (P *PivotMatrix) {
 	return
 }
 
+// QR returns the reduced QR factorization of A. For an m by n matrix,
+// Q has min(m, n) columns and R has min(m, n) rows.
 func (A *DenseMatrix) QR() (Q, R *DenseMatrix) {
 	m := A.Rows()
 	n := A.Cols()
+	size := minInt(m, n)
 	QR := A.Copy()
-	Q = Zeros(m, n)
-	R = Zeros(m, n)
+	Q = Zeros(m, size)
+	R = Zeros(size, n)
 	i, j, k := 0, 0, 0
 	norm := float64(0.0)
 	s := float64(0.0)
 
-	for k = 0; k < n; k++ {
+	for k = 0; k < size; k++ {
 		norm = 0
 		for i = k; i < m; i++ {
 			norm = math.Hypot(norm, QR.Get(i, k))
@@ -155,25 +158,23 @@ func (A *DenseMatrix) QR() (Q, R *DenseMatrix) {
 				s = -s / QR.Get(k, k)
 				for i = k; i < m; i++ {
 					QR.Set(i, j, QR.Get(i, j)+s*QR.Get(i, k))
-
-					if i < j {
-						R.Set(i, j, QR.Get(i, j))
-					}
 				}
 
 			}
 		}
 
 		R.Set(k, k, -norm)
-
+		for j = k + 1; j < n; j++ {
+			R.Set(k, j, QR.Get(k, j))
+		}
 	}
 
 	//Q Matrix:
 	i, j, k = 0, 0, 0
 
-	for k = n - 1; k >= 0; k-- {
+	for k = size - 1; k >= 0; k-- {
 		Q.Set(k, k, 1.0)
-		for j = k; j < n; j++ {
+		for j = k; j < size; j++ {
 			if QR.Get(k, k) != 0 {
 				s = 0.0
 				for i = k; i < m; i++ {
