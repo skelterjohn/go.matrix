@@ -798,3 +798,29 @@ func TestMultipleProduct(t *testing.T) {
 	}
 }
 */
+
+func TestQRWide(t *testing.T) {
+	A := MakeDenseMatrix([]float64{1, 21669, 469545561, 1, 1447, 2093809}, 2, 3)
+	Q, R := A.QR()
+	if Q.Rows() != 2 || Q.Cols() != 2 || R.Rows() != 2 || R.Cols() != 3 {
+		t.Fatalf("unexpected dimensions Q=%dx%d R=%dx%d", Q.Rows(), Q.Cols(), R.Rows(), R.Cols())
+	}
+	if !ApproxEquals(A, Product(Q, R), ε) {
+		t.Errorf("Q times R does not reconstruct the input")
+	}
+}
+
+func TestQRRectangular(t *testing.T) {
+	for _, A := range []*DenseMatrix{
+		MakeDenseMatrix([]float64{1, 2, 3, 4, 5, 6}, 3, 2),
+		MakeDenseMatrix([]float64{0, 1, 2, 0, 3, 4}, 2, 3),
+	} {
+		Q, R := A.QR()
+		if !ApproxEquals(Product(Q.Transpose(), Q), Eye(Q.Cols()), ε) {
+			t.Errorf("columns of Q are not orthonormal for %v", A)
+		}
+		if !ApproxEquals(Product(Q, R), A, ε) {
+			t.Errorf("Q times R does not reconstruct %v", A)
+		}
+	}
+}
